@@ -1,7 +1,11 @@
-import { BookOpen, Menu, Moon, Sun, User } from "lucide-react";
+import { BookOpen, Menu, Moon, Sun, User, Keyboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "next-themes";
 import FontSizeControls from "@/components/font-size-controls";
+import { useState } from "react";
+import { useLocation } from "wouter";
+import KeyboardShortcutsHelp from "@/components/keyboard-shortcuts-help";
+import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 
 interface HeaderProps {
   onOpenPreferences: () => void;
@@ -9,6 +13,19 @@ interface HeaderProps {
 
 export default function Header({ onOpenPreferences }: HeaderProps) {
   const { theme, setTheme } = useTheme();
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [, navigate] = useLocation();
+
+  // Global keyboard shortcut to open help
+  useKeyboardShortcuts({
+    shortcuts: [
+      {
+        key: '?',
+        callback: () => setIsShortcutsOpen(true),
+        description: 'Show keyboard shortcuts',
+      },
+    ],
+  });
 
   return (
     <header className="bg-white dark:bg-slate-800 shadow-sm border-b border-slate-200 dark:border-slate-700 sticky top-0 z-50">
@@ -27,38 +44,47 @@ export default function Header({ onOpenPreferences }: HeaderProps) {
 
           <div className="hidden md:flex items-center space-x-6">
             <nav className="flex space-x-6">
-              <a
-                href="#"
+              <button
+                onClick={() => navigate("/")}
                 className="text-slate-600 dark:text-slate-300 hover:text-islamic-teal transition-colors"
                 data-testid="nav-home"
               >
                 Home
-              </a>
-              <a
-                href="#"
+              </button>
+              <button
+                onClick={() => navigate("/recent")}
                 className="text-slate-600 dark:text-slate-300 hover:text-islamic-teal transition-colors"
-                data-testid="nav-collections"
+                data-testid="nav-recent"
               >
-                Collections
-              </a>
-              <a
-                href="#"
+                Recent
+              </button>
+              <button
+                onClick={() => navigate("/bookmarks")}
                 className="text-slate-600 dark:text-slate-300 hover:text-islamic-teal transition-colors"
                 data-testid="nav-bookmarks"
               >
                 Bookmarks
-              </a>
-              <a
-                href="#"
+              </button>
+              <button
+                onClick={() => navigate("/about")}
                 className="text-slate-600 dark:text-slate-300 hover:text-islamic-teal transition-colors"
                 data-testid="nav-about"
               >
                 About
-              </a>
+              </button>
             </nav>
 
             <div className="flex items-center space-x-3">
               <FontSizeControls />
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsShortcutsOpen(true)}
+                title="Keyboard shortcuts (?)"
+                data-testid="button-keyboard-shortcuts"
+              >
+                <Keyboard className="h-5 w-5" />
+              </Button>
               <Button
                 variant="ghost"
                 size="icon"
@@ -92,6 +118,11 @@ export default function Header({ onOpenPreferences }: HeaderProps) {
           </Button>
         </div>
       </div>
+
+      <KeyboardShortcutsHelp
+        isOpen={isShortcutsOpen}
+        onClose={() => setIsShortcutsOpen(false)}
+      />
     </header>
   );
 }

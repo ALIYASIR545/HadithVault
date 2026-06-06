@@ -1,0 +1,356 @@
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { FileDown, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import type { Hadith } from "@shared/schema";
+
+interface PDFExportDialogProps {
+  isOpen: boolean;
+  onClose: () => void;
+  hadith?: Hadith;
+  hadiths?: Hadith[];
+  collectionName?: string;
+}
+
+export default function PDFExportDialog({
+  isOpen,
+  onClose,
+  hadith,
+  hadiths,
+  collectionName,
+}: PDFExportDialogProps) {
+  const { toast } = useToast();
+  const [includeArabic, setIncludeArabic] = useState(true);
+  const [includeEnglish, setIncludeEnglish] = useState(true);
+  const [includeMetadata, setIncludeMetadata] = useState(true);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const hadithsToExport = hadith ? [hadith] : hadiths || [];
+
+  const getCollectionName = (collectionId: string) => {
+    const collections: Record<string, string> = {
+      bukhari: "Sahih al-Bukhari",
+      muslim: "Sahih Muslim",
+      abudawud: "Sunan Abu Dawood",
+      tirmidhi: "Jami' at-Tirmidhi",
+      ibnmajah: "Sunan Ibn Majah",
+      nasai: "Sunan an-Nasa'i",
+    };
+    return collections[collectionId] || "Hadith Collection";
+  };
+
+  const generatePDFContent = () => {
+    let html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>${collectionName || 'HadithVault Export'}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 2cm;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.6;
+      color: #000;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      border-bottom: 3px solid #0d9488;
+      padding-bottom: 20px;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 24pt;
+      color: #0d9488;
+    }
+
+    .header p {
+      margin: 10px 0 0 0;
+      font-size: 12pt;
+      color: #666;
+    }
+
+    .hadith {
+      page-break-inside: avoid;
+      margin-bottom: 30px;
+      padding: 20px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      background: #f9fafb;
+    }
+
+    .hadith-number {
+      font-weight: bold;
+      font-size: 11pt;
+      color: #0d9488;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #d1d5db;
+    }
+
+    .arabic {
+      font-size: 16pt;
+      line-height: 2.2;
+      text-align: right;
+      direction: rtl;
+      margin: 15px 0;
+      padding: 15px;
+      background: white;
+      border-right: 4px solid #0d9488;
+    }
+
+    .english {
+      font-size: 11pt;
+      line-height: 1.8;
+      margin: 15px 0;
+      padding: 15px;
+      background: white;
+    }
+
+    .metadata {
+      font-size: 9pt;
+      color: #666;
+      margin-top: 15px;
+      padding-top: 10px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .metadata-item {
+      display: inline-block;
+      margin-right: 15px;
+    }
+
+    .footer {
+      margin-top: 50px;
+      padding-top: 20px;
+      border-top: 2px solid #e5e7eb;
+      text-align: center;
+      font-size: 9pt;
+      color: #666;
+    }
+
+    .page-break {
+      page-break-after: always;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>HadithVault - Hadith 360</h1>
+    <p>${collectionName || 'Authentic Islamic Hadith Literature'}</p>
+    <p>Exported on ${new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    })}</p>
+  </div>
+`;
+
+    hadithsToExport.forEach((h, index) => {
+      html += `
+  <div class="hadith">
+    <div class="hadith-number">
+      ${getCollectionName(h.collectionId)} - Hadith ${h.hadithNumber}
+    </div>
+`;
+
+      if (includeArabic && h.arabicText) {
+        html += `
+    <div class="arabic">
+      ${h.arabicText}
+    </div>
+`;
+      }
+
+      if (includeEnglish && h.englishTranslation) {
+        html += `
+    <div class="english">
+      ${h.englishTranslation}
+    </div>
+`;
+      }
+
+      if (includeMetadata) {
+        html += `
+    <div class="metadata">
+`;
+        if (h.book) html += `<span class="metadata-item"><strong>Book:</strong> ${h.book}</span>`;
+        if (h.chapter) html += `<span class="metadata-item"><strong>Chapter:</strong> ${h.chapter}</span>`;
+        if (h.narrator) html += `<span class="metadata-item"><strong>Narrator:</strong> ${h.narrator}</span>`;
+        if (h.grade) html += `<span class="metadata-item"><strong>Grade:</strong> ${h.grade}</span>`;
+        html += `
+    </div>
+`;
+      }
+
+      html += `
+  </div>
+`;
+    });
+
+    html += `
+  <div class="footer">
+    <p>Generated by HadithVault (Hadith 360)</p>
+    <p>Every Hadith. Every Language. Every Reference.</p>
+    <p style="margin-top: 10px; font-size: 8pt;">
+      This is an educational resource. Please verify authenticity with qualified scholars.
+    </p>
+  </div>
+</body>
+</html>
+`;
+
+    return html;
+  };
+
+  const handleExportPDF = async () => {
+    setIsGenerating(true);
+
+    try {
+      // Create a new window with the content
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        throw new Error('Please allow popups to export PDF');
+      }
+
+      const htmlContent = generatePDFContent();
+      printWindow.document.write(htmlContent);
+      printWindow.document.close();
+
+      // Wait for content to load
+      await new Promise((resolve) => {
+        printWindow.onload = resolve;
+        setTimeout(resolve, 1000); // Fallback timeout
+      });
+
+      // Trigger print dialog (user can save as PDF)
+      printWindow.print();
+
+      toast({
+        title: "PDF Export Ready",
+        description: "Use the print dialog to save as PDF",
+      });
+
+      setTimeout(() => {
+        printWindow.close();
+      }, 100);
+
+      onClose();
+    } catch (error) {
+      toast({
+        title: "Export Failed",
+        description: error instanceof Error ? error.message : "Failed to export PDF",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <FileDown className="h-5 w-5" />
+            Export to PDF
+          </DialogTitle>
+          <DialogDescription>
+            {hadith
+              ? "Export this hadith as a PDF document"
+              : `Export ${hadithsToExport.length} hadith(s) as a PDF document`}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-4">
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+              Content Options
+            </h4>
+
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="pdf-arabic"
+                checked={includeArabic}
+                onCheckedChange={(checked) => setIncludeArabic(checked as boolean)}
+              />
+              <Label htmlFor="pdf-arabic" className="text-sm font-normal cursor-pointer">
+                Include Arabic text
+              </Label>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="pdf-english"
+                checked={includeEnglish}
+                onCheckedChange={(checked) => setIncludeEnglish(checked as boolean)}
+              />
+              <Label htmlFor="pdf-english" className="text-sm font-normal cursor-pointer">
+                Include English translation
+              </Label>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="pdf-metadata"
+                checked={includeMetadata}
+                onCheckedChange={(checked) => setIncludeMetadata(checked as boolean)}
+              />
+              <Label htmlFor="pdf-metadata" className="text-sm font-normal cursor-pointer">
+                Include metadata (book, narrator, grade)
+              </Label>
+            </div>
+          </div>
+
+          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+            <p className="text-xs text-blue-800 dark:text-blue-200">
+              <strong>Note:</strong> Your browser will open a print dialog. Select "Save as PDF"
+              from the destination options to save the document.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex gap-3">
+          <Button variant="outline" onClick={onClose} className="flex-1" disabled={isGenerating}>
+            Cancel
+          </Button>
+          <Button
+            onClick={handleExportPDF}
+            className="flex-1 bg-islamic-teal hover:bg-islamic-teal/90"
+            disabled={isGenerating || (!includeArabic && !includeEnglish)}
+          >
+            {isGenerating ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Generating...
+              </>
+            ) : (
+              <>
+                <FileDown className="mr-2 h-4 w-4" />
+                Export PDF
+              </>
+            )}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

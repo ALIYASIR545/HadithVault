@@ -92,10 +92,10 @@ export default function RecentPage() {
                 No recent hadiths yet. Browse collections to get started!
               </p>
               <Button
-                className="mt-4"
-                onClick={() => navigate("/collections")}
+                className="mt-4 bg-islamic-teal hover:bg-islamic-teal/90"
+                onClick={() => navigate("/")}
               >
-                Browse Collections
+                Go to Home
               </Button>
             </div>
           )}

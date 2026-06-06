@@ -9,6 +9,8 @@ import { ReadingProgressProvider } from "@/contexts/ReadingProgressContext";
 import Home from "@/pages/home";
 import Collection from "@/pages/collection";
 import Recent from "@/pages/recent";
+import Bookmarks from "@/pages/bookmarks";
+import About from "@/pages/about";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -17,6 +19,8 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/collections/:id" component={Collection} />
       <Route path="/recent" component={Recent} />
+      <Route path="/bookmarks" component={Bookmarks} />
+      <Route path="/about" component={About} />
       <Route component={NotFound} />
     </Switch>
   );

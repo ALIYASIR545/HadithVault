@@ -49,15 +49,45 @@ export default function PrayerTimes() {
               if (geoResponse.ok) {
                 const geoData = await geoResponse.json();
 
-                // Extract CITY name only - skip neighborhoods/suburbs, avoid province names
-                const cityName = geoData.address?.city ||
-                                 geoData.address?.town ||
-                                 geoData.address?.county ||
-                                 geoData.address?.state_district ||
-                                 'Your Location';
+                console.log('Full geocoding response:', geoData);
+                console.log('Address object:', geoData.address);
+
+                // Extract CITY name only - try multiple fields in order of preference
+                // Skip province/state names like Punjab, Sindh, KPK, Balochistan
+                const provinceNames = ['Punjab', 'Sindh', 'Khyber Pakhtunkhwa', 'Balochistan', 'KPK'];
+
+                let cityName = geoData.address?.city ||
+                               geoData.address?.town ||
+                               geoData.address?.county ||
+                               geoData.address?.state_district;
+
+                // Skip if it's a province name
+                if (cityName && provinceNames.includes(cityName)) {
+                  cityName = null;
+                }
+
+                // If still no city found, try extracting from display_name
+                if (!cityName && geoData.display_name) {
+                  const parts = geoData.display_name.split(',').map((p: string) => p.trim());
+                  console.log('Display name parts:', parts);
+
+                  // Find the first part that's not a province and not too specific (not a street)
+                  for (let i = Math.min(2, parts.length - 1); i < parts.length - 1; i++) {
+                    const part = parts[i];
+                    if (!provinceNames.includes(part) && part.length > 2) {
+                      cityName = part;
+                      break;
+                    }
+                  }
+                }
+
+                // Final fallback
+                if (!cityName) {
+                  cityName = 'Your Location';
+                }
 
                 setLocation(cityName);
-                console.log('Detected location:', cityName, 'Full address:', geoData.address);
+                console.log('Final detected city:', cityName);
               } else {
                 console.warn('Geocoding failed, using fallback');
                 setLocation('Your Location');

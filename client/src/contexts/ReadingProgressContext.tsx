@@ -25,17 +25,31 @@ export function ReadingProgressProvider({ children }: { children: ReactNode }) {
 
   // Save to localStorage whenever readHadiths changes
   useEffect(() => {
+    console.log('💾 ReadingProgressContext: Saving to localStorage...', {
+      key: STORAGE_KEY,
+      count: readHadiths.size,
+      ids: Array.from(readHadiths)
+    });
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(readHadiths)));
+      const arrayData = Array.from(readHadiths);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arrayData));
+      console.log('✅ ReadingProgressContext: Successfully saved', arrayData.length, 'read hadiths');
+
+      // Verify it was saved
+      const verification = localStorage.getItem(STORAGE_KEY);
+      console.log('✔️ ReadingProgressContext: Verification read:', verification);
     } catch (error) {
-      console.error('Failed to save reading progress:', error);
+      console.error('❌ Failed to save reading progress:', error);
     }
   }, [readHadiths]);
 
   const markAsRead = (hadithId: string) => {
+    console.log('📚 ReadingProgressContext.markAsRead called for:', hadithId);
     setReadHadiths((prev) => {
       const newSet = new Set(prev);
+      const wasAlreadyRead = newSet.has(hadithId);
       newSet.add(hadithId);
+      console.log('📚 Added to set. Was already read:', wasAlreadyRead, 'New size:', newSet.size);
       return newSet;
     });
   };

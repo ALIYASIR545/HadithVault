@@ -1,0 +1,176 @@
+/* Print-friendly styles for HadithVault */
+
+@media print {
+  /* Hide non-essential elements */
+  header,
+  footer,
+  nav,
+  button,
+  .no-print,
+  [data-print="hide"] {
+    display: none !important;
+  }
+
+  /* Reset page layout */
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+    font-size: 12pt;
+    line-height: 1.6;
+  }
+
+  /* Optimize page breaks */
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Avoid breaking hadith cards across pages */
+  .hadith-card,
+  [data-print="keep-together"] {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  /* Hadith card styling for print */
+  .hadith-card {
+    border: 1px solid #333 !important;
+    margin-bottom: 20px !important;
+    padding: 15px !important;
+    background: white !important;
+  }
+
+  /* Arabic text styling */
+  .arabic-text,
+  [dir="rtl"] {
+    font-size: 14pt;
+    line-height: 2;
+    text-align: right;
+    font-family: "Traditional Arabic", "Arial", sans-serif;
+  }
+
+  /* English text styling */
+  .english-text {
+    font-size: 11pt;
+    line-height: 1.6;
+    margin-top: 10px;
+  }
+
+  /* Reference info */
+  .hadith-reference {
+    font-weight: bold;
+    font-size: 10pt;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #666;
+    padding-bottom: 5px;
+  }
+
+  /* Metadata */
+  .hadith-metadata {
+    font-size: 9pt;
+    color: #666 !important;
+    margin-top: 10px;
+    padding-top: 5px;
+    border-top: 1px solid #ccc;
+  }
+
+  /* Links - show URLs */
+  a[href]:after {
+    content: " (" attr(href) ")";
+    font-size: 8pt;
+    color: #666;
+  }
+
+  /* Page margins */
+  @page {
+    margin: 2cm;
+    size: A4;
+  }
+
+  /* Print header */
+  .print-header {
+    display: block !important;
+    text-align: center;
+    border-bottom: 2px solid #000;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+
+  .print-header h1 {
+    font-size: 18pt;
+    margin: 0;
+  }
+
+  .print-header p {
+    font-size: 10pt;
+    margin: 5px 0 0 0;
+  }
+
+  /* Print footer */
+  .print-footer {
+    display: block !important;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 8pt;
+    color: #666;
+    padding-top: 10px;
+    border-top: 1px solid #ccc;
+  }
+
+  /* Table of contents for collections */
+  .print-toc {
+    display: block !important;
+    page-break-after: always;
+  }
+
+  .print-toc h2 {
+    font-size: 16pt;
+    margin-bottom: 15px;
+  }
+
+  .print-toc ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .print-toc li {
+    margin-bottom: 8px;
+    font-size: 10pt;
+  }
+
+  /* Force black text for readability */
+  h1, h2, h3, h4, h5, h6, p, span, div {
+    color: black !important;
+  }
+
+  /* Remove backgrounds */
+  * {
+    background: white !important;
+  }
+
+  /* Ensure proper spacing */
+  .print-hadith-container {
+    margin-bottom: 30px;
+  }
+}
+
+/* Print preview mode (when user clicks print icon) */
+.print-preview-mode {
+  background: white !important;
+  color: black !important;
+}
+
+.print-preview-mode header,
+.print-preview-mode footer,
+.print-preview-mode nav,
+.print-preview-mode button {
+  display: none !important;
+}

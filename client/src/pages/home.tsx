@@ -24,6 +24,12 @@ export default function Home() {
     setIsSearching(!!query);
   };
 
+  const handleClearSearch = () => {
+    setSearchQuery("");
+    setSearchCollection("");
+    setIsSearching(false);
+  };
+
   return (
     <div className="min-h-screen bg-[hsl(215,28%,22%)]">
       <Header onOpenPreferences={() => setIsPreferencesOpen(true)} />
@@ -42,15 +48,17 @@ export default function Home() {
 
         <SearchFilters onSearch={handleSearch} />
 
-        {isSearching ? (
-          <SearchResults query={searchQuery} collectionId={searchCollection} />
-        ) : (
-          <>
-            <CollectionsGrid />
-            <RecentHadiths />
-            <QuickStats />
-          </>
+        {isSearching && (
+          <SearchResults
+            query={searchQuery}
+            collectionId={searchCollection}
+            onClear={handleClearSearch}
+          />
         )}
+
+        <CollectionsGrid />
+        <RecentHadiths />
+        <QuickStats />
         </main>
       </PageTransition>
 
